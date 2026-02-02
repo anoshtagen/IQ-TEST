@@ -1,278 +1,207 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Timer, Trophy, ChevronRight, AlertCircle, RefreshCcw, Brain, BarChart3, Clock, CheckCircle2 } from 'lucide-react';
-import confetti from 'canvas-confetti';
-import questionsData from '../data/questions.json';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { Brain, Sparkles, Timer, Award, TrendingUp, Zap, ArrowRight } from 'lucide-react';
 
-// Types
-type Question = {
-  id: number;
-  question_text: string;
-  options: {
-    [key: string]: string;
-  };
-  correct_answer: string;
-  explanation: string;
-};
-
-type Step = 'landing' | 'test' | 'results';
-
-export default function IQTestApp() {
-  const [step, setStep] = useState<Step>('landing');
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [timeLeft, setTimeLeft] = useState(20 * 60); // 20 minutes in seconds
-  const [score, setScore] = useState(0);
-  const [iqScore, setIqScore] = useState(0);
-
-  // Timer logic
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (step === 'test' && timeLeft > 0) {
-      timer = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (timeLeft === 0) {
-      handleFinish();
-    }
-    return () => clearInterval(timer);
-  }, [step, timeLeft]);
-
-  const handleStart = () => {
-    setStep('test');
-    setTimeLeft(20 * 60);
-    setCurrentQuestionIndex(0);
-    setAnswers({});
-  };
-
-  const handleAnswer = (option: string) => {
-    setAnswers({ ...answers, [questionsData[currentQuestionIndex].id]: option });
-    
-    if (currentQuestionIndex < questionsData.length - 1) {
-      setCurrentQuestionIndex(prev => prev + 1);
-    } else {
-      handleFinish();
-    }
-  };
-
-  const handleFinish = useCallback(() => {
-    let correctCount = 0;
-    questionsData.forEach((q) => {
-      if (answers[q.id] === q.correct_answer) {
-        correctCount++;
-      }
-    });
-
-    setScore(correctCount);
-    // Rough IQ estimation: base 100 + (score - 12.5) * 4
-    // 25 questions, average is 12.5. 25 correct = 100 + 50 = 150.
-    const calculatedIq = 100 + Math.round((correctCount - 12.5) * 3.2);
-    setIqScore(Math.max(70, Math.min(160, calculatedIq)));
-    setStep('results');
-    
-    if (correctCount > 15) {
-      confetti({
-        particleCount: 150,
-        spread: 70,
-        origin: { y: 0.6 }
-      });
-    }
-  }, [answers]);
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
+export default function Home() {
   return (
-    <main className="min-h-screen bg-white text-gray-900 font-sans selection:bg-blue-100">
-      <AnimatePresence mode="wait">
-        {step === 'landing' && (
+    <main className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900 text-white overflow-hidden relative">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <motion.div
+          animate={{
+            scale: [1, 1.2, 1],
+            rotate: [0, 90, 0],
+            opacity: [0.3, 0.5, 0.3],
+          }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl"
+        />
+        <motion.div
+          animate={{
+            scale: [1.2, 1, 1.2],
+            rotate: [90, 0, 90],
+            opacity: [0.3, 0.5, 0.3],
+          }}
+          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          className="absolute -bottom-1/2 -right-1/2 w-full h-full bg-gradient-to-tl from-blue-500/20 to-cyan-500/20 rounded-full blur-3xl"
+        />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-12 py-20 sm:py-32">
+        {/* Hero Section */}
+        <div className="text-center space-y-8 mb-20">
+          {/* Badge */}
           <motion.div
-            key="landing"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl"
+          >
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+            >
+              <Sparkles className="w-4 h-4 text-yellow-400" />
+            </motion.div>
+            <span className="text-sm font-semibold bg-gradient-to-r from-yellow-200 to-pink-200 bg-clip-text text-transparent">
+              Advanced Cognitive Assessment
+            </span>
+          </motion.div>
+
+          {/* Main Heading */}
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="max-w-4xl mx-auto px-6 py-20 flex flex-col items-center text-center"
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="space-y-6"
           >
-            <div className="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center mb-8">
-              <Brain className="w-10 h-10 text-blue-600" />
-            </div>
-            <h1 className="text-5xl md:text-6xl font-extrabold mb-6 tracking-tight">
-              Standardized <span className="text-blue-600">IQ Challenge</span>
+            <h1 className="text-6xl sm:text-8xl font-black tracking-tight">
+              <motion.span
+                initial={{ opacity: 0, x: -50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+                className="block bg-gradient-to-r from-white via-purple-200 to-pink-200 bg-clip-text text-transparent"
+              >
+                Discover Your
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.5 }}
+                className="block bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent"
+              >
+                True Potential
+              </motion.span>
             </h1>
-            <p className="text-xl text-gray-600 mb-12 max-w-2xl leading-relaxed">
-              Measure your cognitive potential with our professionally designed logical assessment. 
-              This test evaluates pattern recognition, mathematical reasoning, and verbal logic.
-            </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 w-full max-w-3xl">
-              <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col items-center">
-                <BarChart3 className="w-8 h-8 text-blue-500 mb-4" />
-                <h3 className="font-bold mb-1">25 Questions</h3>
-                <p className="text-sm text-gray-500">Medium to Hard</p>
-              </div>
-              <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col items-center">
-                <Clock className="w-8 h-8 text-blue-500 mb-4" />
-                <h3 className="font-bold mb-1">20 Minutes</h3>
-                <p className="text-sm text-gray-500">Time-limited assessment</p>
-              </div>
-              <div className="p-6 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col items-center">
-                <CheckCircle2 className="w-8 h-8 text-blue-500 mb-4" />
-                <h3 className="font-bold mb-1">Instant Results</h3>
-                <p className="text-sm text-gray-500">Full score breakdown</p>
-              </div>
-            </div>
-
-            <button
-              onClick={handleStart}
-              className="group bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-full text-lg font-bold transition-all shadow-lg hover:shadow-blue-200 flex items-center gap-2"
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: 0.7 }}
+              className="text-xl sm:text-2xl text-slate-300 max-w-3xl mx-auto leading-relaxed font-light"
             >
-              Start Your Assessment
-              <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-            <p className="mt-8 text-sm text-gray-400">No registration required. Free access.</p>
+              Take our scientifically-inspired IQ assessment and unlock insights into your{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 font-semibold">
+                cognitive abilities
+              </span>
+            </motion.p>
           </motion.div>
-        )}
 
-        {step === 'test' && (
+          {/* CTA Button */}
           <motion.div
-            key="test"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="max-w-3xl mx-auto px-6 py-12"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.9 }}
           >
-            {/* Header */}
-            <div className="flex justify-between items-center mb-12">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-blue-50 rounded-lg flex items-center justify-center">
-                  <Brain className="w-6 h-6 text-blue-600" />
-                </div>
-                <span className="font-bold text-lg">IQ Test</span>
-              </div>
-              <div className={`flex items-center gap-2 px-4 py-2 rounded-full font-mono font-bold ${timeLeft < 60 ? 'bg-red-50 text-red-600' : 'bg-gray-50 text-gray-600'}`}>
-                <Timer className="w-5 h-5" />
-                {formatTime(timeLeft)}
-              </div>
-            </div>
-
-            {/* Progress */}
-            <div className="mb-12">
-              <div className="flex justify-between text-sm font-bold text-gray-400 mb-3">
-                <span>Question {currentQuestionIndex + 1} of {questionsData.length}</span>
-                <span>{Math.round(((currentQuestionIndex + 1) / questionsData.length) * 100)}% Complete</span>
-              </div>
-              <div className="progress-bar-container">
-                <div 
-                  className="progress-bar-fill" 
-                  style={{ width: `${((currentQuestionIndex + 1) / questionsData.length) * 100}%` }}
+            <Link href="/quiz">
+              <motion.button
+                whileHover={{ scale: 1.05, boxShadow: "0 20px 60px rgba(168, 85, 247, 0.4)" }}
+                whileTap={{ scale: 0.95 }}
+                className="group relative px-12 py-5 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-2xl font-bold text-lg shadow-2xl shadow-purple-500/50 overflow-hidden"
+              >
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600"
+                  initial={{ x: "100%" }}
+                  whileHover={{ x: "0%" }}
+                  transition={{ duration: 0.3 }}
                 />
-              </div>
-            </div>
-
-            {/* Question Card */}
-            <motion.div
-              key={currentQuestionIndex}
-              initial={{ x: 20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ duration: 0.3 }}
-              className="premium-card rounded-3xl p-8 md:p-12"
-            >
-              <h2 className="text-2xl md:text-3xl font-bold mb-10 leading-snug">
-                {questionsData[currentQuestionIndex].question_text}
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(questionsData[currentQuestionIndex].options).map(([key, value]) => (
-                  <button
-                    key={key}
-                    onClick={() => handleAnswer(key)}
-                    className="flex items-center gap-4 p-5 rounded-2xl border-2 border-gray-100 hover:border-blue-500 hover:bg-blue-50 transition-all text-left font-semibold group"
+                <span className="relative flex items-center gap-3">
+                  Start Assessment
+                  <motion.div
+                    animate={{ x: [0, 5, 0] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
                   >
-                    <span className="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                      {key}
-                    </span>
-                    <span className="text-lg">{value}</span>
-                  </button>
-                ))}
+                    <ArrowRight className="w-5 h-5" />
+                  </motion.div>
+                </span>
+              </motion.button>
+            </Link>
+          </motion.div>
+        </div>
+
+        {/* Feature Cards */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 1.1 }}
+          className="grid sm:grid-cols-3 gap-6 mb-20"
+        >
+          {[
+            { icon: Brain, title: "25 Questions", desc: "Comprehensive cognitive challenges", color: "from-purple-500 to-pink-500" },
+            { icon: Timer, title: "20 Minutes", desc: "Timed for optimal accuracy", color: "from-blue-500 to-cyan-500" },
+            { icon: Award, title: "Instant Results", desc: "Get your IQ range immediately", color: "from-amber-500 to-orange-500" },
+          ].map((feature, idx) => (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 1.2 + idx * 0.1 }}
+              whileHover={{ y: -10, scale: 1.02 }}
+              className="group relative p-8 rounded-3xl bg-white/5 backdrop-blur-xl border border-white/10 hover:border-white/20 transition-all duration-300 shadow-xl hover:shadow-2xl"
+            >
+              <motion.div
+                className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-0 group-hover:opacity-10 rounded-3xl transition-opacity duration-300`}
+              />
+              <div className="relative">
+                <motion.div
+                  whileHover={{ rotate: 360 }}
+                  transition={{ duration: 0.6 }}
+                  className={`inline-flex p-4 rounded-2xl bg-gradient-to-br ${feature.color} mb-4 shadow-lg`}
+                >
+                  <feature.icon className="w-8 h-8 text-white" />
+                </motion.div>
+                <h3 className="text-2xl font-bold mb-2 text-white">{feature.title}</h3>
+                <p className="text-slate-400 leading-relaxed">{feature.desc}</p>
               </div>
             </motion.div>
+          ))}
+        </motion.div>
 
-            <div className="mt-8 flex items-center gap-2 text-gray-400 text-sm">
-              <AlertCircle className="w-4 h-4" />
-              <span>You cannot go back to previous questions.</span>
-            </div>
-          </motion.div>
-        )}
-
-        {step === 'results' && (
-          <motion.div
-            key="results"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="max-w-3xl mx-auto px-6 py-20 flex flex-col items-center"
-          >
-            <div className="w-24 h-24 bg-green-100 rounded-3xl flex items-center justify-center mb-10">
-              <Trophy className="w-12 h-12 text-green-600" />
-            </div>
-            
-            <h2 className="text-4xl font-extrabold mb-2">Assessment Complete!</h2>
-            <p className="text-gray-500 mb-10 text-lg">Detailed analysis of your cognitive profile</p>
-
-            <div className="grid grid-cols-2 gap-6 w-full mb-12">
-              <div className="premium-card rounded-3xl p-8 text-center bg-gray-50/50">
-                <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">Your IQ Score</p>
-                <p className="text-6xl font-black text-blue-600">{iqScore}</p>
-              </div>
-              <div className="premium-card rounded-3xl p-8 text-center bg-gray-50/50">
-                <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">Accuracy</p>
-                <p className="text-6xl font-black text-gray-900">{Math.round((score / questionsData.length) * 100)}%</p>
-              </div>
-            </div>
-
-            <div className="w-full premium-card rounded-3xl p-8 mb-12">
-              <h3 className="font-bold text-xl mb-6">IQ Classification</h3>
-              <div className="space-y-4">
-                {[
-                  { range: '130+', label: 'Very Superior', color: 'bg-blue-600' },
-                  { range: '120-129', label: 'Superior', color: 'bg-blue-400' },
-                  { range: '110-119', label: 'High Average', color: 'bg-green-500' },
-                  { range: '90-109', label: 'Average', color: 'bg-yellow-500' },
-                  { range: 'Less than 90', label: 'Below Average', color: 'bg-red-400' }
-                ].map((item, idx) => {
-                  const isActive = (iqScore >= 130 && item.range === '130+') || 
-                                   (iqScore >= 120 && iqScore <= 129 && item.range === '120-129') ||
-                                   (iqScore >= 110 && iqScore <= 119 && item.range === '110-119') ||
-                                   (iqScore >= 90 && iqScore <= 109 && item.range === '90-109') ||
-                                   (iqScore < 90 && item.range === 'Less than 90');
-                  
-                  return (
-                    <div key={idx} className={`flex items-center justify-between p-3 rounded-xl transition-all ${isActive ? 'bg-blue-50 ring-2 ring-blue-500' : ''}`}>
-                      <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${item.color}`} />
-                        <span className={`font-semibold ${isActive ? 'text-blue-700' : 'text-gray-600'}`}>{item.label}</span>
-                      </div>
-                      <span className={`font-mono ${isActive ? 'text-blue-700 font-bold' : 'text-gray-400'}`}>{item.range}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <button
-              onClick={() => setStep('landing')}
-              className="flex items-center gap-2 text-gray-500 hover:text-blue-600 transition-colors font-bold"
+        {/* What is IQ Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 1.5 }}
+          className="max-w-4xl mx-auto p-10 sm:p-16 rounded-3xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-2xl border border-white/20 shadow-2xl"
+        >
+          <div className="flex items-center gap-4 mb-6">
+            <motion.div
+              animate={{ rotate: [0, 10, -10, 0] }}
+              transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
             >
-              <RefreshCcw className="w-5 h-5" />
-              Retake Test
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <Zap className="w-10 h-10 text-yellow-400" />
+            </motion.div>
+            <h2 className="text-4xl font-black bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+              What is an IQ Test?
+            </h2>
+          </div>
+
+          <div className="space-y-4 text-slate-300 leading-relaxed text-lg">
+            <p>
+              An <strong className="text-white">Intelligence Quotient (IQ)</strong> test measures cognitive abilities including logical reasoning, pattern recognition, spatial intelligence, and problem-solving skills.
+            </p>
+            <p>
+              Our assessment focuses on <strong className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">fluid intelligence</strong>—your ability to think abstractly and solve novel problems without relying on prior knowledge.
+            </p>
+            <div className="flex items-center gap-3 pt-4">
+              <TrendingUp className="w-6 h-6 text-green-400" />
+              <span className="text-white font-semibold">Track your cognitive performance and challenge yourself!</span>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Footer Note */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: 2 }}
+          className="text-center text-slate-500 text-sm mt-16 font-medium"
+        >
+          No registration required • Completely free • Results in 20 minutes
+        </motion.p>
+      </div>
     </main>
   );
 }
